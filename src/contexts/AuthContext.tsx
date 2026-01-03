@@ -1,6 +1,13 @@
 import React, { createContext, useState } from 'react';
 import type { User } from '../api/types/auth.types';
 import { authService } from '../api/services/auth.service';
+import { jwtDecode } from 'jwt-decode';
+
+interface JwtPayload {
+  role?: string;
+  nameid?: string;
+  email?: string;
+}
 
 interface AuthContextType {
   user: User | null;
@@ -25,11 +32,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { data } = await authService.login(username, password);
     if (!data.isSuccess) throw new Error(data.errorMessage);
 
+    const decodedRole = jwtDecode<JwtPayload>(data.token).role || 'User';
+    
+    if (decodedRole === 'user') {
+      throw new Error('Bạn không có quyền truy cập');
+    }
+
     const userData: User = {
       userId: data.userId,
       userName: data.userName,
       email: data.email,
+      role: decodedRole,
     };
+
+    // Console log token với Bearer
+    console.log('Token:', data.token);
+    console.log('Bearer Token:', `Bearer ${data.token}`);
+    console.log('Decoded Role:', decodedRole);
 
     setUser(userData);
     setToken(data.token);
