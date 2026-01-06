@@ -8,6 +8,15 @@ export class UserService {
     return response.data;
   }
 
+  static async GetAllGroupChats(): Promise<ApiResponse> {
+    const response = await apiClient.get<ApiResponse>('/groupchat/admin/allgroupchat');
+    return response.data;
+  }
+
+  static async getAllMeetings(): Promise<ApiResponse> {
+    const response = await apiClient.get<ApiResponse>('/meetings/admin/getallroom');
+    return response.data;
+  }
   // Lock user
   static async lockUser(userId: string): Promise<ApiResponse> {
     const response = await apiClient.put<ApiResponse>(`/account/lock-user/${userId}`);
@@ -26,3 +35,9 @@ export class UserService {
     return response.data;
   }
 } export const userService = UserService;
+export const getAllUsers = UserService.getAllUsers;
+export const GetAllGroupChats = UserService.GetAllGroupChats;
+export const getAllMeetings = UserService.getAllMeetings;
+export const lockUser = UserService.lockUser;
+export const unlockUser = UserService.unlockUser;
+export const deleteUser = UserService.deleteUser;
